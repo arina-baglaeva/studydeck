@@ -5,7 +5,7 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container">
     <h1>Регистрация</h1>
-    <p th:if="${registered}" role="status">Аккаунт создан.</p>
+    <p th:if="${registered}" role="status">Аккаунт создан. <a th:href="@{/login}">Войти</a></p>
     <form th:unless="${registered}" class="form" th:action="@{/register}" th:object="${registrationForm}" method="post">
         <div class="form-field">
             <label for="email">Email</label>
@@ -19,7 +19,7 @@
         </div>
         <div class="form-actions">
             <button class="button" type="submit">Создать аккаунт</button>
-            <a th:href="@{/}">На главную</a>
+            <a th:href="@{/login}">Ко входу</a>
         </div>
     </form>
 </main>

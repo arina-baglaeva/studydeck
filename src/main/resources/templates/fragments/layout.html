@@ -1,8 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:fragment="head(pageTitle)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
+    <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${pageTitle} + ' — StudyDeck'">StudyDeck</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script th:src="@{/js/confirm.js}" defer></script>
@@ -11,11 +13,17 @@
 <header th:fragment="header" class="site-header">
     <div class="container header-inner">
         <a class="logo" th:href="@{/}">StudyDeck</a>
-        <nav class="menu">
+        <nav class="menu" sec:authorize="isAuthenticated()">
             <a th:href="@{/}">Мои колоды</a>
             <a th:href="@{/review}">Повторить сегодня</a>
             <a th:href="@{/stats}">Статистика</a>
             <a th:href="@{/decks/new}">Новая колода</a>
+            <form class="inline-form" th:action="@{/logout}" method="post">
+                <button class="button" type="submit">Выйти</button>
+            </form>
+        </nav>
+        <nav class="menu" sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Войти</a>
             <a th:href="@{/register}">Регистрация</a>
         </nav>
     </div>
