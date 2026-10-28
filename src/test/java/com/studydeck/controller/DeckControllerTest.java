@@ -98,15 +98,15 @@ class DeckControllerTest {
     void validDeckIsCreatedAndRedirectsToDeckPage() throws Exception {
         Deck deck = mock(Deck.class);
         when(deck.getId()).thenReturn(5L);
-        when(deckService.create("Java", "Термины", null)).thenReturn(deck);
+        when(deckService.createForUser("Java", "Термины", null, "student@example.com")).thenReturn(deck);
 
-        mockMvc.perform(post("/decks")
+        mockMvc.perform(post("/decks").principal(() -> "student@example.com")
                         .param("title", "Java")
                         .param("description", "Термины"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/decks/5"));
 
-        verify(deckService).create("Java", "Термины", null);
+        verify(deckService).createForUser("Java", "Термины", null, "student@example.com");
     }
 
     @Test
@@ -114,40 +114,40 @@ class DeckControllerTest {
         Deck deck = mock(Deck.class);
         when(deck.getId()).thenReturn(6L);
         LocalDate examDate = LocalDate.now().plusDays(30);
-        when(deckService.create("Java", "", examDate)).thenReturn(deck);
+        when(deckService.createForUser("Java", "", examDate, "student@example.com")).thenReturn(deck);
 
-        mockMvc.perform(post("/decks")
+        mockMvc.perform(post("/decks").principal(() -> "student@example.com")
                         .param("title", "Java")
                         .param("description", "")
                         .param("examDate", examDate.toString()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/decks/6"));
 
-        verify(deckService).create("Java", "", examDate);
+        verify(deckService).createForUser("Java", "", examDate, "student@example.com");
     }
 
     @Test
     void pastExamDateShowsError() throws Exception {
-        mockMvc.perform(post("/decks")
+        mockMvc.perform(post("/decks").principal(() -> "student@example.com")
                         .param("title", "Java")
                         .param("examDate", LocalDate.now().minusDays(1).toString()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("deck-form"))
                 .andExpect(model().attributeHasFieldErrors("deckForm", "examDate"));
 
-        verify(deckService, never()).create(any(), any(), any());
+        verify(deckService, never()).createForUser(any(), any(), any(), any());
     }
 
     @Test
     void invalidExamDateShowsErrorAndIsEscaped() throws Exception {
-        mockMvc.perform(post("/decks")
+        mockMvc.perform(post("/decks").principal(() -> "student@example.com")
                         .param("title", "Java")
                         .param("examDate", "<script>"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("deckForm", "examDate"))
                 .andExpect(content().string(not(containsString("<script>"))));
 
-        verify(deckService, never()).create(any(), any(), any());
+        verify(deckService, never()).createForUser(any(), any(), any(), any());
     }
 
     @Test
@@ -164,35 +164,35 @@ class DeckControllerTest {
 
     @Test
     void blankTitleShowsError() throws Exception {
-        mockMvc.perform(post("/decks")
+        mockMvc.perform(post("/decks").principal(() -> "student@example.com")
                         .param("title", "   ")
                         .param("description", ""))
                 .andExpect(status().isOk())
                 .andExpect(view().name("deck-form"))
                 .andExpect(model().attributeHasFieldErrors("deckForm", "title"));
 
-        verify(deckService, never()).create(any(), any(), any());
+        verify(deckService, never()).createForUser(any(), any(), any(), any());
     }
 
     @Test
     void tooLongTitleShowsError() throws Exception {
-        mockMvc.perform(post("/decks")
+        mockMvc.perform(post("/decks").principal(() -> "student@example.com")
                         .param("title", "a".repeat(101)))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("deckForm", "title"));
 
-        verify(deckService, never()).create(any(), any(), any());
+        verify(deckService, never()).createForUser(any(), any(), any(), any());
     }
 
     @Test
     void tooLongDescriptionShowsError() throws Exception {
-        mockMvc.perform(post("/decks")
+        mockMvc.perform(post("/decks").principal(() -> "student@example.com")
                         .param("title", "Java")
                         .param("description", "a".repeat(501)))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeHasFieldErrors("deckForm", "description"));
 
-        verify(deckService, never()).create(any(), any(), any());
+        verify(deckService, never()).createForUser(any(), any(), any(), any());
     }
 
     @Test

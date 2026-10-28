@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.security.Principal;
 import java.time.LocalDate;
 
 @Controller
@@ -51,12 +52,14 @@ public class DeckController {
     @PostMapping
     public String createDeck(@Valid @ModelAttribute("deckForm") DeckForm deckForm,
                              BindingResult bindingResult,
+                             Principal principal,
                              Model model) {
         if (bindingResult.hasErrors()) {
             addLengthLimits(model);
             return "deck-form";
         }
-        Deck deck = deckService.create(deckForm.getTitle(), deckForm.getDescription(), deckForm.getExamDate());
+        Deck deck = deckService.createForUser(deckForm.getTitle(), deckForm.getDescription(),
+                deckForm.getExamDate(), principal.getName());
         return "redirect:/decks/" + deck.getId();
     }
 

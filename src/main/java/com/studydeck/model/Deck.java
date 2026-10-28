@@ -3,9 +3,12 @@ package com.studydeck.model;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
@@ -42,6 +45,10 @@ public class Deck {
     @Column
     private LocalDate examDate;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private User owner;
+
     @OneToMany(mappedBy = "deck", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
     private List<Card> cards = new ArrayList<>();
@@ -50,8 +57,17 @@ public class Deck {
     }
 
     public Deck(String title, String description) {
+        this(title, description, null);
+    }
+
+    public Deck(String title, String description, User owner) {
         this.title = title;
         this.description = description;
+        this.owner = owner;
+    }
+
+    public User getOwner() {
+        return owner;
     }
 
     @PrePersist
