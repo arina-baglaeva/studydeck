@@ -1,6 +1,10 @@
 package com.studydeck.controller;
 
+import com.studydeck.model.StudyMode;
 import com.studydeck.repository.UserRepository;
+import com.studydeck.service.CardService;
+import com.studydeck.service.DeckService;
+import com.studydeck.service.StudySessionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -39,6 +43,15 @@ class RegistrationControllerTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private DeckService decks;
+
+    @Autowired
+    private CardService cards;
+
+    @Autowired
+    private StudySessionService sessions;
 
     @Test
     void createsAccountWithBcryptAndRejectsDuplicateEmail() throws Exception {
@@ -131,6 +144,55 @@ class RegistrationControllerTest {
 
         assertThat(jdbc.queryForObject("select owner_id from decks where title = ?", Long.class, "Моя колода"))
                 .isEqualTo(ownerId);
+    }
+
+    @Test
+    void scopesDeckAccessReviewAndStatisticsToTheOwner() throws Exception {
+        String owner = "private-deck@example.com";
+        String viewer = "other-user@example.com";
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("email", owner)
+                        .param("password", "long enough password"))
+                .andExpect(redirectedUrl("/register"));
+
+        Long deckId = decks.createForUser("Личная колода", null, null, owner).getId();
+        Long legacyId = decks.create("Старая колода", null).getId();
+        Long cardId = cards.addCard(deckId, "Личный термин", "Личное определение").getId();
+        sessions.recordAnswers(deckId, StudyMode.QUIZ, 1, 1);
+        String deckUrl = "/decks/" + deckId;
+
+        mockMvc.perform(get("/").with(user(viewer)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Личная колода"))))
+                .andExpect(content().string(not(containsString("Старая колода"))));
+        mockMvc.perform(get("/decks/" + legacyId).with(user(viewer)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(deckUrl).with(user(viewer)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get(deckUrl + "/export").with(user(viewer)))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post(deckUrl + "/cards/" + cardId + "/delete").with(user(viewer)).with(csrf()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post(deckUrl + "/delete").with(user(viewer)).with(csrf()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/review/" + cardId + "/answer").with(user(viewer)).with(csrf()))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(post("/review/" + cardId).with(user(viewer)).with(csrf()).param("grade", "GOOD"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/review").with(user(viewer)))
+                .andExpect(model().attribute("remaining", 0L));
+        mockMvc.perform(get("/stats").with(user(viewer)))
+                .andExpect(model().attribute("totalSessions", 0L))
+                .andExpect(content().string(not(containsString("Личная колода"))));
+
+        mockMvc.perform(get(deckUrl).with(user(owner)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Личный термин")));
+        mockMvc.perform(get("/review").with(user(owner)))
+                .andExpect(model().attribute("remaining", 1L));
+        mockMvc.perform(get("/stats").with(user(owner)))
+                .andExpect(model().attribute("totalSessions", 1L))
+                .andExpect(content().string(containsString("Личная колода")));
     }
 
     @Test
