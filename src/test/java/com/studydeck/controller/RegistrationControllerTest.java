@@ -95,6 +95,41 @@ class RegistrationControllerTest {
     }
 
     @Test
+    void locksLoginAfterFiveConsecutiveFailuresAndUnlocksAfterExpiry() throws Exception {
+        String email = "lock@example.com";
+        String password = "long enough password";
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("email", email).param("password", password))
+                .andExpect(redirectedUrl("/register"));
+
+        for (int attempt = 0; attempt < 4; attempt++) {
+            failLogin(email, "wrong password");
+        }
+        mockMvc.perform(post("/login").with(csrf()).param("email", email).param("password", password))
+                .andExpect(authenticated());
+
+        for (int attempt = 0; attempt < 5; attempt++) {
+            failLogin(" LOCK@example.com ", "wrong password");
+        }
+        failLogin(email, password);
+        assertThat(jdbc.queryForObject("select failed_logins from users where email = ?", Integer.class, email))
+                .isEqualTo(5);
+
+        jdbc.update("update users set login_locked_until = current_timestamp - interval '1' minute where email = ?",
+                email);
+        mockMvc.perform(post("/login").with(csrf()).param("email", email).param("password", password))
+                .andExpect(authenticated());
+        assertThat(jdbc.queryForObject("select failed_logins from users where email = ?", Integer.class, email))
+                .isZero();
+    }
+
+    private void failLogin(String email, String password) throws Exception {
+        mockMvc.perform(post("/login").with(csrf()).param("email", email).param("password", password))
+                .andExpect(redirectedUrl("/login?error"))
+                .andExpect(unauthenticated());
+    }
+
+    @Test
     void requiresLoginAndSupportsLogout() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(redirectedUrl("http://localhost/login"));
