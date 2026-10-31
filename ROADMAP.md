@@ -109,7 +109,7 @@
 ## Этап 11. Оформление репозитория
 - [ ] Лицензия MIT
 - [ ] Maven Wrapper (`mvnw`), чтобы проект собирался без установленного Maven
-- [ ] `.editorconfig` и `.gitattributes` (единые отступы и переводы строк)
+- [x] `.editorconfig` и `.gitattributes` (единые отступы и переводы строк)
 - [ ] Шаблоны Issue и Pull Request
 - [ ] `SECURITY.md` и Dependabot для обновления зависимостей
 - [ ] Бейджи в README (сборка, Java, лицензия)
