@@ -18,6 +18,8 @@ public interface DeckRepository extends JpaRepository<Deck, Long> {
 
     Optional<Deck> findByIdAndOwnerEmail(Long id, String email);
 
+    Optional<Deck> findByIdAndPublicDeckTrue(Long id);
+
     default List<DeckSummary> findAllSummaries() {
         return findAllSummaries(null);
     }
@@ -28,6 +30,13 @@ public interface DeckRepository extends JpaRepository<Deck, Long> {
             + "group by d.id, d.title, d.description, d.createdAt "
             + "order by d.createdAt desc, d.id desc")
     List<DeckSummary> findAllSummaries(@Param("email") String email);
+
+    @Query("select new com.studydeck.dto.DeckSummary(d.id, d.title, d.description, count(c)) "
+            + "from Deck d left join d.cards c "
+            + "where d.publicDeck = true "
+            + "group by d.id, d.title, d.description, d.createdAt "
+            + "order by d.createdAt desc, d.id desc")
+    List<DeckSummary> findPublicSummaries();
 
     @Query("select new com.studydeck.dto.DeckProgress(d.id, d.title, count(c), "
             + "sum(case when c.intervalDays > 0 then 1L else 0L end)) "

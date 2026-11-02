@@ -39,6 +39,10 @@ public class Deck {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
+    @org.hibernate.annotations.ColumnDefault("false")
+    private boolean publicDeck;
+
     @Column
     private Long bestMatchTimeMillis;
 
@@ -123,6 +127,14 @@ public class Deck {
 
     public LocalDate getExamDate() {
         return examDate;
+    }
+
+    public boolean isPublicDeck() {
+        return publicDeck;
+    }
+
+    public void setPublicDeck(boolean publicDeck) {
+        this.publicDeck = publicDeck;
     }
 
     public void setExamDate(LocalDate examDate) {

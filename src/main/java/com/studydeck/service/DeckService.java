@@ -2,9 +2,12 @@ package com.studydeck.service;
 
 import com.studydeck.dto.DeckSummary;
 import com.studydeck.dto.MatchResult;
+import com.studydeck.dto.ParsedCard;
 import com.studydeck.exception.NotFoundException;
+import com.studydeck.model.Card;
 import com.studydeck.model.Deck;
 import com.studydeck.model.User;
+import com.studydeck.repository.CardRepository;
 import com.studydeck.repository.DeckRepository;
 import com.studydeck.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -18,10 +21,12 @@ import java.util.List;
 public class DeckService {
 
     private final DeckRepository deckRepository;
+    private final CardRepository cardRepository;
     private final UserRepository userRepository;
 
-    public DeckService(DeckRepository deckRepository, UserRepository userRepository) {
+    public DeckService(DeckRepository deckRepository, CardRepository cardRepository, UserRepository userRepository) {
         this.deckRepository = deckRepository;
+        this.cardRepository = cardRepository;
         this.userRepository = userRepository;
     }
 
@@ -42,6 +47,43 @@ public class DeckService {
         String email = CurrentAccount.email();
         return (email == null ? deckRepository.findById(id) : deckRepository.findByIdAndOwnerEmail(id, email))
                 .orElseThrow(() -> new NotFoundException("Колода не найдена"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeckSummary> findPublicSummaries() {
+        return deckRepository.findPublicSummaries();
+    }
+
+    @Transactional(readOnly = true)
+    public Deck getPublicById(Long id) {
+        return deckRepository.findByIdAndPublicDeckTrue(id)
+                .orElseThrow(() -> new NotFoundException("Публичная колода не найдена"));
+    }
+
+    @Transactional
+    public Deck setPublicDeck(Long id, boolean publicDeck) {
+        Deck deck = getById(id);
+        deck.setPublicDeck(publicDeck);
+        return deck;
+    }
+
+    @Transactional
+    public Deck copyDeck(Long id, String email) {
+        Deck source = getPublicById(id);
+        User owner = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AccessDeniedException("Аккаунт не найден"));
+        List<ParsedCard> cards = source.getCards().stream()
+                .map(card -> new ParsedCard(card.getTerm(), card.getDefinition()))
+                .toList();
+        Deck copy = new Deck(source.getTitle(), source.getDescription(), owner);
+        copy.setExamDate(source.getExamDate());
+        deckRepository.save(copy);
+        for (ParsedCard parsedCard : cards) {
+            Card card = new Card(parsedCard.getTerm(), parsedCard.getDefinition());
+            copy.addCard(card);
+            cardRepository.save(card);
+        }
+        return copy;
     }
 
     @Transactional

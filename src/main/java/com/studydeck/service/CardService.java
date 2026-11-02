@@ -34,6 +34,12 @@ public class CardService {
     }
 
     @Transactional(readOnly = true)
+    public List<Card> findPublicDeckCards(Long deckId) {
+        deckService.getPublicById(deckId);
+        return cardRepository.findByDeckIdOrderByIdAsc(deckId);
+    }
+
+    @Transactional(readOnly = true)
     public List<Card> search(Long deckId, String query) {
         String text = TextUtils.clean(query);
         if (text.isEmpty()) {

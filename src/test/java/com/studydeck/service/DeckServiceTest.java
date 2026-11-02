@@ -2,11 +2,17 @@ package com.studydeck.service;
 
 import com.studydeck.dto.MatchResult;
 import com.studydeck.exception.NotFoundException;
+import com.studydeck.model.Card;
 import com.studydeck.model.Deck;
+import com.studydeck.model.User;
+import com.studydeck.repository.CardRepository;
+import com.studydeck.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -17,6 +23,12 @@ class DeckServiceTest {
 
     @Autowired
     private DeckService deckService;
+
+    @Autowired
+    private CardRepository cardRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Test
     void createCleansExtraSpaces() {
@@ -90,6 +102,46 @@ class DeckServiceTest {
     @Test
     void getByIdThrowsWhenDeckMissing() {
         assertThatThrownBy(() -> deckService.getById(999L))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void setPublicDeckTogglesVisibility() {
+        Deck deck = deckService.create("Java", null);
+
+        deckService.setPublicDeck(deck.getId(), true);
+
+        assertThat(deckService.getById(deck.getId()).isPublicDeck()).isTrue();
+        assertThat(deckService.findPublicSummaries()).extracting("id").containsExactly(deck.getId());
+    }
+
+    @Test
+    void copyPublicDeckCopiesCardsAndAssignsNewOwner() {
+        userRepository.save(new User("owner@example.com", "unused"));
+        userRepository.save(new User("copier@example.com", "unused"));
+        Deck source = deckService.createForUser("Java", "Термины", null, "owner@example.com");
+        Card card = new Card("JVM", "виртуальная машина");
+        source.addCard(card);
+        cardRepository.save(card);
+        deckService.setPublicDeck(source.getId(), true);
+
+        Deck copy = deckService.copyDeck(source.getId(), "copier@example.com");
+
+        assertThat(copy.getTitle()).isEqualTo("Java");
+        assertThat(copy.getDescription()).isEqualTo("Термины");
+        assertThat(copy.isPublicDeck()).isFalse();
+        assertThat(copy.getOwner().getEmail()).isEqualTo("copier@example.com");
+        List<Card> copiedCards = cardRepository.findByDeckIdOrderByIdAsc(copy.getId());
+        assertThat(copiedCards).extracting("term").containsExactly("JVM");
+    }
+
+    @Test
+    void privateDeckCannotBeCopied() {
+        userRepository.save(new User("owner@example.com", "unused"));
+        userRepository.save(new User("copier@example.com", "unused"));
+        Deck privateDeck = deckService.createForUser("Private", null, null, "owner@example.com");
+
+        assertThatThrownBy(() -> deckService.copyDeck(privateDeck.getId(), "copier@example.com"))
                 .isInstanceOf(NotFoundException.class);
     }
 }
