@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Публичные колоды')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="container">
+    <h1>Публичные колоды</h1>
+    <p class="empty" th:if="${#lists.isEmpty(decks)}">Публичных колод пока нет.</p>
+    <ul class="deck-list" th:unless="${#lists.isEmpty(decks)}">
+        <li class="deck-card" th:each="deck : ${decks}">
+            <h2><a th:href="@{/public/{id}(id=${deck.id})}" th:text="${deck.title}">Название</a></h2>
+            <p class="deck-description" th:if="${deck.description != null}" th:text="${deck.description}">Описание</p>
+            <p class="deck-count" th:text="'Карточек: ' + ${deck.cardCount}">Карточек: 0</p>
+            <form class="inline-form" method="post" th:action="@{/public/{id}/copy(id=${deck.id})}">
+                <button class="button" type="submit">Скопировать себе</button>
+            </form>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

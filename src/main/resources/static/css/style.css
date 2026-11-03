@@ -90,6 +90,15 @@ main {
     color: var(--muted);
 }
 
+.deck-public {
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #eef4ff;
+    color: #2a4d8f;
+    font-size: 14px;
+}
+
 .empty {
     color: var(--muted);
 }
