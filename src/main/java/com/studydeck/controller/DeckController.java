@@ -63,6 +63,12 @@ public class DeckController {
         return "redirect:/decks/" + deck.getId();
     }
 
+    @PostMapping("/{id}/visibility")
+    public String setVisibility(@PathVariable Long id, @RequestParam boolean publicDeck) {
+        deckService.setPublicDeck(id, publicDeck);
+        return "redirect:/decks/" + id;
+    }
+
     @PostMapping("/{id}/delete")
     public String deleteDeck(@PathVariable Long id) {
         deckService.delete(id);
