@@ -23,6 +23,24 @@ public final class StarterDeckCatalog {
                             new ParsedCard("Примитивный тип", "Тип, переменные которого хранят значения напрямую. Примеры — int и boolean."),
                             new ParsedCard("Исключение", "Объект, который сигнализирует о нарушении нормального хода выполнения программы."),
                             new ParsedCard("Сборщик мусора", "Механизм JVM, который освобождает память от объектов, недоступных программе.")
+                    )),
+            new StarterDeck("it-english", "IT English: базовые слова",
+                    "Английские слова, которые часто встречаются в работе программиста.",
+                    List.of(
+                            new ParsedCard("bug", "ошибка в программе"),
+                            new ParsedCard("feature", "новая возможность или функция продукта"),
+                            new ParsedCard("deploy", "развернуть приложение на сервере"),
+                            new ParsedCard("release", "выпуск новой версии"),
+                            new ParsedCard("branch", "ветка в системе контроля версий"),
+                            new ParsedCard("merge", "слить изменения из одной ветки в другую"),
+                            new ParsedCard("commit", "зафиксировать изменения в репозитории"),
+                            new ParsedCard("pull request", "запрос на слияние изменений"),
+                            new ParsedCard("issue", "задача или сообщение о проблеме"),
+                            new ParsedCard("refactor", "переписать код без изменения поведения"),
+                            new ParsedCard("legacy code", "старый код, который сложно поддерживать"),
+                            new ParsedCard("deadline", "крайний срок сдачи работы"),
+                            new ParsedCard("review", "проверка кода или изменений коллегой"),
+                            new ParsedCard("rollback", "откатить изменения к предыдущей версии")
                     ))
     );
 
