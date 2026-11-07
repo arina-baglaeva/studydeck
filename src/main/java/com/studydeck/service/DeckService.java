@@ -1,5 +1,6 @@
 package com.studydeck.service;
 
+import com.studydeck.dto.DeckApiResponse;
 import com.studydeck.dto.DeckSummary;
 import com.studydeck.dto.MatchResult;
 import com.studydeck.dto.ParsedCard;
@@ -52,6 +53,11 @@ public class DeckService {
     @Transactional(readOnly = true)
     public List<DeckSummary> findPublicSummaries() {
         return deckRepository.findPublicSummaries();
+    }
+
+    @Transactional(readOnly = true)
+    public List<DeckApiResponse> findApiSummaries() {
+        return deckRepository.findApiSummaries(CurrentAccount.email());
     }
 
     @Transactional(readOnly = true)

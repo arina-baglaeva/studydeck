@@ -1,5 +1,6 @@
 package com.studydeck.repository;
 
+import com.studydeck.dto.DeckApiResponse;
 import com.studydeck.dto.DeckProgress;
 import com.studydeck.dto.DeckSummary;
 import com.studydeck.model.Deck;
@@ -37,6 +38,13 @@ public interface DeckRepository extends JpaRepository<Deck, Long> {
             + "group by d.id, d.title, d.description, d.createdAt "
             + "order by d.createdAt desc, d.id desc")
     List<DeckSummary> findPublicSummaries();
+
+    @Query("select new com.studydeck.dto.DeckApiResponse(d.id, d.title, d.description, count(c), d.examDate, d.publicDeck) "
+            + "from Deck d left join d.cards c left join d.owner o "
+            + "where o.email = :email "
+            + "group by d.id, d.title, d.description, d.examDate, d.publicDeck, d.createdAt "
+            + "order by d.createdAt desc, d.id desc")
+    List<DeckApiResponse> findApiSummaries(@Param("email") String email);
 
     @Query("select new com.studydeck.dto.DeckProgress(d.id, d.title, count(c), "
             + "sum(case when c.intervalDays > 0 then 1L else 0L end)) "
