@@ -3,6 +3,7 @@ package com.studydeck.controller;
 import com.studydeck.dto.DeckSummary;
 import com.studydeck.service.DeckService;
 import com.studydeck.service.ReviewService;
+import com.studydeck.service.StarterDeckService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -33,6 +34,9 @@ class HomeControllerTest {
 
     @MockBean
     private ReviewService reviewService;
+
+    @MockBean
+    private StarterDeckService starterDeckService;
 
     @Test
     void homeShowsDecksWithCardCount() throws Exception {

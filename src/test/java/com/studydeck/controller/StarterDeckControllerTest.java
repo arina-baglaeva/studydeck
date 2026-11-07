@@ -74,4 +74,26 @@ class StarterDeckControllerTest {
 
         assertThat(decks.count()).isEqualTo(originalCount);
     }
+
+    @Test
+    void copiesItEnglishAndOopStarterDecks() throws Exception {
+        users.save(new User(OWNER, "unused"));
+
+        mockMvc.perform(post("/decks/starter/it-english").with(user(OWNER)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        mockMvc.perform(post("/decks/starter/oop-solid").with(user(OWNER)).with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(decks.findAllByOwnerEmailOrderByCreatedAtDesc(OWNER))
+                .extracting("title")
+                .containsExactlyInAnyOrder("ООП и SOLID", "IT English: базовые слова");
+    }
+
+    @Test
+    void unknownStarterDeckReturns404() throws Exception {
+        users.save(new User(OWNER, "unused"));
+
+        mockMvc.perform(post("/decks/starter/unknown").with(user(OWNER)).with(csrf()))
+                .andExpect(status().isNotFound());
+    }
 }
