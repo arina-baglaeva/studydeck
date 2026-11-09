@@ -712,3 +712,94 @@ main {
 .streak .stats-hint {
     margin: 0;
 }
+
+[data-theme="dark"] {
+    --bg: #0f1117;
+    --surface: #181b24;
+    --text: #e6e8f0;
+    --muted: #9aa0b4;
+    --accent: #8b93ff;
+    --border: #2a2f3d;
+    color-scheme: dark;
+}
+
+[data-theme="dark"] .button {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .form-field input,
+[data-theme="dark"] .form-field textarea,
+[data-theme="dark"] .search-form input,
+[data-theme="dark"] .write-input {
+    background: var(--surface);
+    color: var(--text);
+}
+
+[data-theme="dark"] .notice,
+[data-theme="dark"] .deck-public,
+[data-theme="dark"] .review-banner {
+    background: #1d2436;
+    color: var(--text);
+}
+
+[data-theme="dark"] .notice-success,
+[data-theme="dark"] .recall-match {
+    background: #163022;
+    border-color: #2f6b4a;
+    color: #b9e6cb;
+}
+
+[data-theme="dark"] .notice-warning,
+[data-theme="dark"] .recall-result,
+[data-theme="dark"] .streak {
+    background: #33290f;
+    border-color: #7a6220;
+    color: #f0dca8;
+}
+
+[data-theme="dark"] .notice-error {
+    background: #351a1a;
+    border-color: #7a3030;
+    color: #f0b8b8;
+}
+
+[data-theme="dark"] .review-card,
+[data-theme="dark"] .study-summary,
+[data-theme="dark"] .quiz-question {
+    background: var(--surface);
+}
+
+[data-theme="dark"] .match-item.selected {
+    background: #242a45;
+}
+
+[data-theme="dark"] .match-item.correct {
+    background: #163022;
+}
+
+[data-theme="dark"] .match-item.wrong {
+    background: #351a1a;
+}
+
+[data-theme="dark"] .summary-bar,
+[data-theme="dark"] .summary-bar::-webkit-progress-bar {
+    background: #3a2020;
+}
+
+.theme-toggle {
+    margin-left: auto;
+    margin-right: 16px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
