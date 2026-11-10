@@ -7,12 +7,14 @@
     <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
     <title th:text="${pageTitle} + ' — StudyDeck'">StudyDeck</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/theme.js}"></script>
     <script th:src="@{/js/confirm.js}" defer></script>
 </head>
 <body>
 <header th:fragment="header" class="site-header">
     <div class="container header-inner">
         <a class="logo" th:href="@{/}">StudyDeck</a>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Переключить тему">Тёмная тема</button>
         <nav class="menu" sec:authorize="isAuthenticated()">
             <a th:href="@{/}">Мои колоды</a>
             <a th:href="@{/public}">Публичные колоды</a>
