@@ -858,3 +858,22 @@ main {
         width: 110px;
     }
 }
+
+@media (max-width: 480px) {
+    .study-text {
+        font-size: 18px;
+    }
+
+    .study-face,
+    .review-card {
+        padding: 16px;
+    }
+
+    .match-board {
+        grid-template-columns: 1fr;
+    }
+
+    .quiz-option {
+        padding: 6px;
+    }
+}
