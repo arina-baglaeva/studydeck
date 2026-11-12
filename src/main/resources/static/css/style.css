@@ -833,3 +833,28 @@ main {
         margin-left: 0;
     }
 }
+
+@media (max-width: 700px) {
+    .form {
+        max-width: 100%;
+    }
+
+    .search-form {
+        flex-wrap: wrap;
+        max-width: 100%;
+    }
+
+    .card-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .study-answer,
+    .review-grades {
+        flex-wrap: wrap;
+    }
+
+    .deck-progress {
+        width: 110px;
+    }
+}
