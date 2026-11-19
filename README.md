@@ -1,5 +1,9 @@
 # StudyDeck
 
+![Maven CI](https://github.com/arina-baglaeva/studydeck/actions/workflows/ci.yml/badge.svg)
+![Java](https://img.shields.io/badge/Java-17-orange)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
 Веб-приложение для заучивания терминов, определений и английских слов через карточки и мини-игры. Помогает готовиться к зачётам и прокачивать английский для программирования.
 
 ## Возможности
