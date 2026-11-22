@@ -292,4 +292,37 @@ class DeckControllerTest {
                 .andExpect(view().name("error/404"))
                 .andExpect(content().string(not(containsString("NumberFormatException"))));
     }
+
+    @Test
+    void setVisibilityUpdatesDeckAndRedirects() throws Exception {
+        mockMvc.perform(post("/decks/3/visibility").param("publicDeck", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/decks/3"));
+
+        verify(deckService).setPublicDeck(3L, true);
+    }
+
+    @Test
+    void deckPageShowsPublishButton() throws Exception {
+        when(deckService.getById(1L)).thenReturn(new Deck("Java", null));
+        when(cardService.search(1L, null)).thenReturn(List.of());
+
+        mockMvc.perform(get("/decks/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("action=\"/decks/1/visibility\"")))
+                .andExpect(content().string(containsString("Опубликовать")));
+    }
+
+    @Test
+    void publicDeckShowsUnpublishButton() throws Exception {
+        Deck deck = new Deck("Java", null);
+        deck.setPublicDeck(true);
+        when(deckService.getById(1L)).thenReturn(deck);
+        when(cardService.search(1L, null)).thenReturn(List.of());
+
+        mockMvc.perform(get("/decks/1"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Публичная колода")))
+                .andExpect(content().string(containsString("Сделать приватной")));
+    }
 }
