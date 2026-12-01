@@ -12,14 +12,14 @@
 - Режим «Напиши ответ»
 - Интервальное повторение по алгоритму SM-2 с учётом даты зачёта
 - Статистика прогресса
-- Регистрация по email через пункт «Регистрация» в меню
+- Регистрация и вход по email
 
-Вход и личные колоды запланированы на следующие шаги.
+После входа все зарегистрированные пользователи пока работают с общими колодами.
 
 ## Стек
 
 - Java 17
-- Spring Boot 3 (Web, Data JPA, Validation)
+- Spring Boot 3 (Web, Data JPA, Validation, Security)
 - Thymeleaf
 - H2 Database
 - Maven
@@ -28,4 +28,4 @@
 
 Открыть проект в IntelliJ IDEA и запустить `StudyDeckApplication`, затем перейти на http://localhost:8080
 
-Консоль базы данных: http://localhost:8080/h2-console (JDBC URL: `jdbc:h2:file:./data/studydeck`, пользователь `sa`, без пароля)
+Локальная консоль базы данных в профиле `dev`: http://localhost:8080/h2-console (JDBC URL: `jdbc:h2:file:./data/studydeck`, пользователь `sa`, без пароля)
