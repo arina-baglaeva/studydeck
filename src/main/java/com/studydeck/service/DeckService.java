@@ -27,17 +27,20 @@ public class DeckService {
 
     @Transactional(readOnly = true)
     public List<Deck> findAll() {
-        return deckRepository.findAllByOrderByCreatedAtDesc();
+        String email = CurrentAccount.email();
+        return email == null ? deckRepository.findAllByOrderByCreatedAtDesc()
+                : deckRepository.findAllByOwnerEmailOrderByCreatedAtDesc(email);
     }
 
     @Transactional(readOnly = true)
     public List<DeckSummary> findAllSummaries() {
-        return deckRepository.findAllSummaries();
+        return deckRepository.findAllSummaries(CurrentAccount.email());
     }
 
     @Transactional(readOnly = true)
     public Deck getById(Long id) {
-        return deckRepository.findById(id)
+        String email = CurrentAccount.email();
+        return (email == null ? deckRepository.findById(id) : deckRepository.findByIdAndOwnerEmail(id, email))
                 .orElseThrow(() -> new NotFoundException("Колода не найдена"));
     }
 

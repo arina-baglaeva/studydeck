@@ -104,6 +104,7 @@ public class ImportController {
 
     @PostMapping("/cancel")
     public String cancel(@PathVariable Long deckId, HttpSession session) {
+        deckService.getById(deckId);
         session.removeAttribute(PREVIEW_ATTRIBUTE);
         return "redirect:/decks/" + deckId;
     }

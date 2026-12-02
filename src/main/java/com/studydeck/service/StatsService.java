@@ -7,6 +7,7 @@ import com.studydeck.model.StudyMode;
 import com.studydeck.model.StudySession;
 import com.studydeck.repository.DeckRepository;
 import com.studydeck.repository.StudySessionRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,7 +36,7 @@ public class StatsService {
     @Transactional(readOnly = true)
     public List<ModeStats> modeStats() {
         Map<StudyMode, ModeStats> byMode = new EnumMap<>(StudyMode.class);
-        for (ModeStats stats : studySessionRepository.findModeStats()) {
+        for (ModeStats stats : studySessionRepository.findModeStats(CurrentAccount.email())) {
             byMode.put(stats.getMode(), stats);
         }
         List<ModeStats> result = new ArrayList<>();
@@ -47,24 +48,24 @@ public class StatsService {
 
     @Transactional(readOnly = true)
     public List<StudySession> recentSessions() {
-        return studySessionRepository.findTop10ByOrderByFinishedAtDescIdDesc();
+        return studySessionRepository.findRecent(CurrentAccount.email(), PageRequest.of(0, 10));
     }
 
     @Transactional(readOnly = true)
     public long totalSessions() {
-        return studySessionRepository.count();
+        return studySessionRepository.countForOwner(CurrentAccount.email());
     }
 
     @Transactional(readOnly = true)
     public List<DeckProgress> deckProgress() {
-        return deckRepository.findAllProgress();
+        return deckRepository.findAllProgress(CurrentAccount.email());
     }
 
     @Transactional(readOnly = true)
     public Streak currentStreak(LocalDate today) {
         LocalDateTime from = today.minusDays(STREAK_LOOKBACK_DAYS).atStartOfDay();
         Set<LocalDate> studyDays = new HashSet<>();
-        for (LocalDateTime finishedAt : studySessionRepository.findFinishedAtSince(from)) {
+        for (LocalDateTime finishedAt : studySessionRepository.findFinishedAtSince(from, CurrentAccount.email())) {
             studyDays.add(finishedAt.toLocalDate());
         }
         return StreakCalculator.calculate(studyDays, today);

@@ -48,7 +48,7 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public Optional<Card> nextCard(LocalDateTime now) {
-        List<Long> dueDeckIds = cardRepository.findDeckIdsWithDueCards(now);
+        List<Long> dueDeckIds = cardRepository.findDeckIdsWithDueCards(now, CurrentAccount.email());
         if (!dueDeckIds.isEmpty()) {
             Long deckId = randomDeckId(dueDeckIds);
             return cardRepository.findFirstByDeckIdAndNextReviewAtLessThanEqualOrderByNextReviewAtAscIdAsc(deckId, now);
@@ -56,7 +56,7 @@ public class ReviewService {
         if (newCardsLeftToday(now) == 0) {
             return Optional.empty();
         }
-        List<Long> newDeckIds = cardRepository.findDeckIdsWithNewCards();
+        List<Long> newDeckIds = cardRepository.findDeckIdsWithNewCards(CurrentAccount.email());
         if (!newDeckIds.isEmpty()) {
             Long deckId = randomDeckId(newDeckIds);
             return cardRepository.findFirstByDeckIdAndNextReviewAtIsNullOrderByIdAsc(deckId);
@@ -70,20 +70,20 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public long countForToday(LocalDateTime now) {
-        long newCards = Math.min(cardRepository.countByNextReviewAtIsNull(), newCardsLeftToday(now));
-        return cardRepository.countByNextReviewAtLessThanEqual(now) + newCards;
+        long newCards = Math.min(cardRepository.countNew(CurrentAccount.email()), newCardsLeftToday(now));
+        return cardRepository.countDue(now, CurrentAccount.email()) + newCards;
     }
 
     @Transactional(readOnly = true)
     public long newCardsLeftToday(LocalDateTime now) {
         LocalDateTime startOfDay = now.toLocalDate().atStartOfDay();
-        long startedToday = cardRepository.countByFirstReviewedAtGreaterThanEqual(startOfDay);
+        long startedToday = cardRepository.countStartedSince(startOfDay, CurrentAccount.email());
         return Math.max(0, newCardsPerDay - startedToday);
     }
 
     @Transactional(readOnly = true)
     public boolean hasNewCardsWaitingForTomorrow(LocalDateTime now) {
-        return newCardsLeftToday(now) == 0 && cardRepository.countByNextReviewAtIsNull() > 0;
+        return newCardsLeftToday(now) == 0 && cardRepository.countNew(CurrentAccount.email()) > 0;
     }
 
     public int getNewCardsPerDay() {
@@ -92,7 +92,7 @@ public class ReviewService {
 
     @Transactional(readOnly = true)
     public Optional<Card> findWaitingCard(Long cardId, LocalDateTime now) {
-        Card card = cardRepository.findWithDeckById(cardId)
+        Card card = cardRepository.findWithDeckById(cardId, CurrentAccount.email())
                 .orElseThrow(() -> new NotFoundException("Карточка не найдена"));
         if (!isWaitingForReview(card, now)) {
             return Optional.empty();
@@ -114,7 +114,7 @@ public class ReviewService {
 
     @Transactional
     public boolean grade(Long cardId, Grade grade, LocalDateTime now) {
-        Card card = cardRepository.findById(cardId)
+        Card card = cardRepository.findWithDeckById(cardId, CurrentAccount.email())
                 .orElseThrow(() -> new NotFoundException("Карточка не найдена"));
         if (!isWaitingForReview(card, now)) {
             return false;

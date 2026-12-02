@@ -32,6 +32,7 @@ public class StudySessionService {
 
     @Transactional(readOnly = true)
     public List<StudySession> findByDeck(Long deckId) {
+        deckService.getById(deckId);
         return studySessionRepository.findByDeckIdOrderByFinishedAtDescIdDesc(deckId);
     }
 

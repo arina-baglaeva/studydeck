@@ -55,6 +55,7 @@ public class CardService {
 
     @Transactional(readOnly = true)
     public Card getCard(Long deckId, Long cardId) {
+        deckService.getById(deckId);
         return cardRepository.findByIdAndDeckId(cardId, deckId)
                 .orElseThrow(() -> new NotFoundException("Карточка не найдена"));
     }

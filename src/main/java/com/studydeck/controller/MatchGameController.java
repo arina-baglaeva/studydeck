@@ -55,6 +55,7 @@ public class MatchGameController {
     public ResponseEntity<MatchResult> saveResult(@PathVariable Long deckId,
                                                   @RequestParam long timeMillis,
                                                   HttpSession session) {
+        deckService.getById(deckId);
         Object startedAt = session.getAttribute(startedAtKey(deckId));
         Object pairs = session.getAttribute(pairsKey(deckId));
         session.removeAttribute(startedAtKey(deckId));
