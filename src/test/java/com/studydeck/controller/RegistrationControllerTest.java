@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -14,6 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -34,6 +36,9 @@ class RegistrationControllerTest {
 
     @Autowired
     private UserRepository users;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @Test
     void createsAccountWithBcryptAndRejectsDuplicateEmail() throws Exception {
@@ -109,6 +114,23 @@ class RegistrationControllerTest {
                 .andExpect(status().isForbidden());
 
         assertThat(users.findByEmail("csrf@example.com")).isEmpty();
+    }
+
+    @Test
+    void createsDeckForTheAuthenticatedAccount() throws Exception {
+        mockMvc.perform(post("/register").with(csrf())
+                        .param("email", "owner@example.com")
+                        .param("password", "long enough password"))
+                .andExpect(redirectedUrl("/register"));
+
+        Long ownerId = users.findByEmail("owner@example.com").orElseThrow().getId();
+        mockMvc.perform(post("/decks").with(csrf()).with(user("owner@example.com"))
+                        .param("title", "Моя колода")
+                        .param("ownerId", "999"))
+                .andExpect(status().is3xxRedirection());
+
+        assertThat(jdbc.queryForObject("select owner_id from decks where title = ?", Long.class, "Моя колода"))
+                .isEqualTo(ownerId);
     }
 
     @Test

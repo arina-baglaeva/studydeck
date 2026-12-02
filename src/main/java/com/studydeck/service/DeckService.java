@@ -4,7 +4,10 @@ import com.studydeck.dto.DeckSummary;
 import com.studydeck.dto.MatchResult;
 import com.studydeck.exception.NotFoundException;
 import com.studydeck.model.Deck;
+import com.studydeck.model.User;
 import com.studydeck.repository.DeckRepository;
+import com.studydeck.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,9 +18,11 @@ import java.util.List;
 public class DeckService {
 
     private final DeckRepository deckRepository;
+    private final UserRepository userRepository;
 
-    public DeckService(DeckRepository deckRepository) {
+    public DeckService(DeckRepository deckRepository, UserRepository userRepository) {
         this.deckRepository = deckRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -43,7 +48,18 @@ public class DeckService {
 
     @Transactional
     public Deck create(String title, String description, LocalDate examDate) {
-        Deck deck = new Deck(TextUtils.clean(title), TextUtils.cleanOrNull(description));
+        return saveNewDeck(title, description, examDate, null);
+    }
+
+    @Transactional
+    public Deck createForUser(String title, String description, LocalDate examDate, String email) {
+        User owner = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AccessDeniedException("Аккаунт не найден"));
+        return saveNewDeck(title, description, examDate, owner);
+    }
+
+    private Deck saveNewDeck(String title, String description, LocalDate examDate, User owner) {
+        Deck deck = new Deck(TextUtils.clean(title), TextUtils.cleanOrNull(description), owner);
         deck.setExamDate(examDate);
         return deckRepository.save(deck);
     }
