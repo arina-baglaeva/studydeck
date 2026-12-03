@@ -49,6 +49,11 @@ public class SecurityConfig {
         return http.authorizeHttpRequests(requests -> requests
                         .requestMatchers("/login", "/register", "/css/**", "/js/**", "/error").permitAll()
                         .anyRequest().authenticated())
+                .headers(headers -> headers
+                        .frameOptions(frame -> frame.deny())
+                        .contentSecurityPolicy(csp -> csp.policyDirectives(
+                                "default-src 'self'; object-src 'none'; base-uri 'none'; "
+                                        + "frame-ancestors 'none'; form-action 'self'")))
                 .formLogin(login -> login.loginPage("/login").usernameParameter("email"))
                 .logout(logout -> logout.logoutSuccessUrl("/login?logout"))
                 .build();

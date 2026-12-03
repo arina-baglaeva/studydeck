@@ -67,7 +67,8 @@
                 Знаю: <strong id="summary-known">0</strong> из <span id="summary-total">0</span>
                 (<span id="summary-percent">0</span>%)
             </p>
-            <div class="summary-bar"><div class="summary-bar-fill" id="summary-bar-fill"></div></div>
+            <progress class="summary-bar" id="summary-progress" max="100" value="0"
+                      aria-label="Доля выученных карточек"></progress>
             <div id="summary-unknown-block" hidden>
                 <h3>Стоит повторить</h3>
                 <ul class="summary-unknown-list" id="summary-unknown-list"></ul>

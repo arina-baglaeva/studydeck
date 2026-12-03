@@ -83,7 +83,7 @@ document.addEventListener("DOMContentLoaded", function () {
         document.getElementById("summary-known").textContent = String(known);
         document.getElementById("summary-total").textContent = String(order.length);
         document.getElementById("summary-percent").textContent = String(percent);
-        document.getElementById("summary-bar-fill").style.width = percent + "%";
+        document.getElementById("summary-progress").value = percent;
         fillUnknownList(unknownCards());
         session.hidden = true;
         summary.hidden = false;
