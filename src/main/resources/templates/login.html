@@ -5,7 +5,7 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="container">
     <h1>Вход</h1>
-    <p class="form-error" th:if="${param.error}" role="alert">Неверный email или пароль.</p>
+    <p class="form-error" th:if="${param.error}" role="alert">Не удалось войти. Проверьте email и пароль. Если было пять неудачных попыток подряд, подождите 15 минут.</p>
     <p th:if="${param.logout}" role="status">Вы вышли из аккаунта.</p>
     <form class="form" th:action="@{/login}" method="post">
         <div class="form-field">
