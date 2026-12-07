@@ -11,6 +11,9 @@
     </p>
     <p class="review-banner" th:if="${reviewCount == 0}">На сегодня всё повторено.</p>
     <p><a class="button" th:href="@{/decks/new}">Создать колоду</a></p>
+    <form method="post" th:action="@{/decks/starter/java}">
+        <button class="button" type="submit">Добавить копию «Java: основные термины»</button>
+    </form>
     <p class="empty" th:if="${#lists.isEmpty(decks)}">Колод пока нет.</p>
     <ul class="deck-list" th:unless="${#lists.isEmpty(decks)}">
         <li class="deck-card" th:each="deck : ${decks}">
